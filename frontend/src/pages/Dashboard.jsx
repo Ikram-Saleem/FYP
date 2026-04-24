@@ -19,8 +19,14 @@ export default function Dashboard() {
         try {
           const data = await detectRust(selectedFile)
           setResult(data)
-        } catch {
-          setError('Detection failed. Please ensure the backend is running on port 8000.')
+        } catch (err) {
+          // Extract error message from backend (AI Gatekeeper or validation error)
+          const errorMessage = err.message || 'Detection failed. Please ensure the backend is running on port 8000.'
+          setError(errorMessage)
+          // Clear the selected file so user can try again
+          setSelectedFile(null)
+          setOriginalPreview(null)
+          setResult(null)
         } finally {
           setLoading(false)
         }
@@ -28,6 +34,7 @@ export default function Dashboard() {
         setSelectedFile(file)
         setOriginalPreview(url)
         setResult(null)
+        setError('')
       }
     },
     [selectedFile]
@@ -46,8 +53,21 @@ export default function Dashboard() {
         </div>
 
         {error && (
-          <div className="mb-6 bg-red-50 border border-red-200 text-red-600 rounded-xl px-5 py-3 text-sm">
-            ⚠️ {error}
+          <div className="mb-6 bg-red-50 border-l-4 border-red-500 rounded-lg px-5 py-4 text-sm shadow-sm">
+            <div className="flex items-start gap-3">
+              <span className="text-xl flex-shrink-0">⚠️</span>
+              <div className="flex-1">
+                <p className="font-semibold text-red-700 mb-1">Image Rejected by AI Validation</p>
+                <p className="text-red-600">{error}</p>
+              </div>
+              <button
+                onClick={() => setError('')}
+                className="flex-shrink-0 text-red-500 hover:text-red-700 transition-colors"
+                aria-label="Close error"
+              >
+                ✕
+              </button>
+            </div>
           </div>
         )}
 
